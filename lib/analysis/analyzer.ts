@@ -18,6 +18,48 @@ export interface AnalysisResult {
   analyzedAt: string;
 }
 
+// Files that should never be scanned for concept/security detection
+// because they contain patterns as strings (like our own analyzer code)
+const ANALYSIS_NOISE_PATTERNS = [
+  /\banalyzer\b/i,
+  /\bdetector\b/i,
+  /conceptDetect/i,
+  /securityAnalyz/i,
+  /techStack\./i,
+  /interviewGenerat/i,
+  /architectureAnalyz/i,
+  /fileExtract/i,
+  /exportDOCX/i,
+  /exportPDF/i,
+];
+
+// Paths that are clearly config/tooling, not actual app logic
+const CONFIG_NOISE_PATTERNS = [
+  /node_modules/,
+  /\.next\//,
+  /dist\//,
+  /build\//,
+  /coverage\//,
+  /\.min\.(js|css)$/,
+  /package-lock\.json/,
+  /yarn\.lock/,
+  /pnpm-lock/,
+];
+
+function filterFilesForConceptDetection(files: Record<string, string>): Record<string, string> {
+  const filtered: Record<string, string> = {};
+  for (const [path, content] of Object.entries(files)) {
+    // Skip config/build noise
+    if (CONFIG_NOISE_PATTERNS.some(p => p.test(path))) continue;
+    // Skip our own analyzer files (they contain patterns as string literals)
+    if (ANALYSIS_NOISE_PATTERNS.some(p => p.test(path))) continue;
+    filtered[path] = content;
+  }
+  // If filtering removed everything (e.g. someone uploaded our own code),
+  // fall back to all files — better than returning nothing
+  return Object.keys(filtered).length > 0 ? filtered : files;
+}
+
 export async function analyzeCodebase(
   files: Record<string, string>,
   projectName: string = 'Analyzed Project',
@@ -25,10 +67,13 @@ export async function analyzeCodebase(
 ): Promise<AnalysisResult> {
   const totalLines = Object.values(files).reduce((sum, content) => sum + content.split('\n').length, 0);
 
-  const techStack = detectTechStack(files);
-  const concepts = detectConcepts(files);
-  const security = analyzeSeecurity(files);
-  const architecture = analyzeArchitecture(files);
+  // Use filtered files for concept/security detection to avoid false positives
+  const filteredFiles = filterFilesForConceptDetection(files);
+
+  const techStack = detectTechStack(files); // use all files for tech detection (needs package.json etc)
+  const concepts = detectConcepts(filteredFiles);
+  const security = analyzeSeecurity(filteredFiles);
+  const architecture = analyzeArchitecture(filteredFiles);
   const interview = generateInterviewPrep(techStack, concepts, security);
 
   const detectedConceptNames = concepts.filter(c => c.found).map(c => c.name);
@@ -39,7 +84,6 @@ export async function analyzeCodebase(
     techStack.databases.length > 0 ? `with ${techStack.databases[0]} as the database` : '',
     `The codebase contains ${Object.keys(files).length} files across ${totalLines.toLocaleString()} lines of code`,
     detectedConceptNames.length > 0 ? `Key patterns include ${detectedConceptNames.slice(0, 4).join(', ')}` : '',
-    `Security score: ${security.score}/100`,
   ].filter(Boolean).join('. ') + '.';
 
   return {

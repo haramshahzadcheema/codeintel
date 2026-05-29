@@ -192,8 +192,7 @@ export async function exportToDOCX(result: AnalysisResult, theme: 'dark' | 'ligh
             statCell('Files Analyzed', result.fileCount.toLocaleString(), COLORS.accent),
             statCell('Lines of Code', result.totalLines.toLocaleString(), COLORS.green),
             statCell('Technologies', result.techStack.items.length.toString(), COLORS.purple),
-            statCell('Security Score', `${result.security.score}/100 (${result.security.grade})`,
-              result.security.score >= 75 ? COLORS.green : result.security.score >= 50 ? COLORS.yellow : COLORS.red),
+            statCell('Security Checks', `${result.security.findings.filter((f: any) => f.status === 'secure').length}/${result.security.findings.length} passed`, COLORS.green),
           ],
         }),
       ],
@@ -318,19 +317,16 @@ export async function exportToDOCX(result: AnalysisResult, theme: 'dark' | 'ligh
   // ══════════════════════════════════════════
   // 3. SECURITY ANALYSIS
   // ══════════════════════════════════════════
-  const secColor = result.security.score >= 75 ? COLORS.green : result.security.score >= 50 ? COLORS.yellow : COLORS.red;
+  const secureCount = result.security.findings.filter((f: any) => f.status === 'secure').length;
   const secChildren: any[] = [
     h1('3. Security Analysis'),
     new Paragraph({
       children: [
-        new TextRun({ text: `Score: `, color: COLORS.textSec, size: 28 }),
-        new TextRun({ text: `${result.security.score}/100`, color: secColor, bold: true, size: 36 }),
-        new TextRun({ text: `   Grade: `, color: COLORS.textSec, size: 28 }),
-        new TextRun({ text: result.security.grade, color: secColor, bold: true, size: 36 }),
+        new TextRun({ text: `${secureCount} of ${result.security.findings.length} security checks passed`, color: COLORS.green, bold: true, size: 28 }),
       ],
       spacing: { after: 200 },
     }),
-    para(result.security.summary, COLORS.textSec),
+    para('Security analysis based on detected patterns in the codebase. Results reflect what was found in the source code.', COLORS.textSec),
     divider(),
   ];
 

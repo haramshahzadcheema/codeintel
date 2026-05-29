@@ -21,49 +21,27 @@ const STATUS_CONFIG = {
 };
 
 export function SecuritySection({ security }: Props) {
-  const scoreColor = security.score >= 75 ? '#3ecf8e' : security.score >= 50 ? '#f5a623' : '#f06c6c';
-
   const secure = security.findings.filter(f => f.status === 'secure').length;
   const warnings = security.findings.filter(f => f.status === 'warning').length;
   const missing = security.findings.filter(f => f.status === 'missing').length;
 
   return (
     <div className="fade-in space-y-6">
-      {/* Score header */}
-      <div className="card" style={{ background: 'linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '24px', flexWrap: 'wrap' }}>
-          {/* Score circle */}
-          <div style={{ position: 'relative', width: '96px', height: '96px', flexShrink: 0 }}>
-            <svg width="96" height="96" viewBox="0 0 96 96">
-              <circle cx="48" cy="48" r="38" fill="none" stroke="var(--border-light)" strokeWidth="8" />
-              <circle
-                cx="48" cy="48" r="38" fill="none"
-                stroke={scoreColor} strokeWidth="8"
-                strokeDasharray={`${(security.score / 100) * 238.76} 238.76`}
-                strokeLinecap="round"
-                transform="rotate(-90 48 48)"
-                style={{ transition: 'stroke-dasharray 1s ease' }}
-              />
-            </svg>
-            <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-              <span style={{ fontSize: '22px', fontWeight: 700, color: scoreColor, lineHeight: 1 }}>{security.score}</span>
-              <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>/ 100</span>
-            </div>
-          </div>
-
-          <div style={{ flex: 1 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
-              <span style={{ fontSize: '28px', fontWeight: 700, color: scoreColor }}>Grade {security.grade}</span>
-            </div>
-            <p style={{ fontSize: '14px', color: 'var(--text-secondary)', lineHeight: '1.5', marginBottom: '12px' }}>
-              {security.summary}
-            </p>
-            <div style={{ display: 'flex', gap: '16px' }}>
-              <MiniStat label="Secure" value={secure} color="#3ecf8e" />
-              <MiniStat label="Warnings" value={warnings} color="#f5a623" />
-              <MiniStat label="Missing" value={missing} color="#f06c6c" />
-            </div>
-          </div>
+      {/* Summary header — no score, no grade */}
+      <div className="card">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
+          <ShieldCheck size={20} style={{ color: 'var(--accent)' }} />
+          <span style={{ fontSize: '16px', fontWeight: 600, color: 'var(--text-primary)' }}>
+            Security Analysis
+          </span>
+        </div>
+        <p style={{ fontSize: '14px', color: 'var(--text-secondary)', lineHeight: '1.6', marginBottom: '12px' }}>
+          Analysed {security.findings.length} security dimensions based on detected patterns in the codebase.
+        </p>
+        <div style={{ display: 'flex', gap: '20px' }}>
+          <MiniStat label="Secure" value={secure} color="#3ecf8e" />
+          <MiniStat label="Warnings" value={warnings} color="#f5a623" />
+          <MiniStat label="Not Found" value={missing} color="#f06c6c" />
         </div>
       </div>
 

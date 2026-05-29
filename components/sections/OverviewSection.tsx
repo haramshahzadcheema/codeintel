@@ -14,8 +14,8 @@ export function OverviewSection({ result }: Props) {
 
   const totalLangSize = topLanguages.reduce((s, [, v]) => s + v, 0);
 
-  const scoreColor = security.score >= 75 ? '#3ecf8e' : security.score >= 50 ? '#f5a623' : '#f06c6c';
-  const gradeColor = security.grade === 'A' ? '#3ecf8e' : security.grade === 'B' ? '#4f9cf9' : security.grade === 'C' ? '#f5a623' : '#f06c6c';
+  const secureCount = security.findings.filter(f => f.status === 'secure').length;
+  const totalChecks = security.findings.length;
 
   return (
     <div className="fade-in space-y-6">
@@ -37,21 +37,15 @@ export function OverviewSection({ result }: Props) {
       </div>
 
       {/* Stats Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '16px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '16px' }}>
         <StatCard icon={<FileCode2 size={18} />} label="Files Analyzed" value={fileCount.toLocaleString()} color="var(--accent)" />
         <StatCard icon={<GitBranch size={18} />} label="Lines of Code" value={totalLines.toLocaleString()} color="var(--green)" />
         <StatCard icon={<Layers size={18} />} label="Technologies" value={techStack.items.length.toString()} color="var(--purple)" />
-        <StatCard
-          icon={<Shield size={18} />}
-          label="Security Score"
-          value={`${security.score}/100`}
-          color={scoreColor}
-          sub={`Grade ${security.grade}`}
-        />
+        <StatCard icon={<Shield size={18} />} label="Security Checks" value={`${secureCount}/${totalChecks}`} color="var(--green)" sub="passed" />
       </div>
 
       {/* Architecture + Languages Row */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
         {/* Architecture Pattern */}
         <div className="card">
           <h3 style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '12px' }}>
