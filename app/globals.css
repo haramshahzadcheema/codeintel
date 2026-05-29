@@ -99,3 +99,38 @@ body {
 .fade-in { animation: fadeIn 0.4s ease forwards; }
 
 @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+/* ── Mobile Responsive ──────────────────────────────────── */
+@media (max-width: 768px) {
+  /* Cards */
+  .card { padding: 16px; }
+  .card-sm { padding: 12px; }
+
+  /* Tabs — make scrollable */
+  .tab-trigger { padding: 8px 12px; font-size: 12px; }
+}
+
+/* ── Mobile section fixes ──────────────────────────────── */
+@media (max-width: 600px) {
+  /* Overview stats — 2 cols on mobile instead of 4 */
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  /* Two col layout stacks on mobile */
+  .two-col {
+    grid-template-columns: 1fr !important;
+  }
+  /* Security score row */
+  .score-row {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+  /* Hide file count on mobile */
+  .file-count-label {
+    display: none !important;
+  }
+  /* Tech grid min size smaller */
+  .tech-grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)) !important;
+  }
+}

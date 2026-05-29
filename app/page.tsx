@@ -10,12 +10,12 @@ import type { AnalysisResult } from '@/lib/analysis/analyzer';
 interface Progress { step: string; pct: number; }
 
 const FEATURES = [
-  { icon: <FileSearch size={18} />, label: 'Tech Stack Detection', desc: 'Languages, frameworks, databases, and tools' },
-  { icon: <GitBranch size={18} />, label: 'Architecture Diagrams', desc: 'System flow and request lifecycle maps' },
-  { icon: <Lightbulb size={18} />, label: 'Concept Explanations', desc: 'JWT, auth, caching, ORM — explained simply' },
-  { icon: <Shield size={18} />, label: 'Security Analysis', desc: 'Score your project on key security practices' },
-  { icon: <GraduationCap size={18} />, label: 'Interview Prep', desc: 'Tailored questions with sample answers' },
-  { icon: <FileCode2 size={18} />, label: 'Code Preview', desc: 'Browse all files with syntax highlighting' },
+  { icon: <FileSearch size={16} />, label: 'Tech Stack Detection', desc: 'Languages, frameworks, databases' },
+  { icon: <GitBranch size={16} />, label: 'Architecture Diagrams', desc: 'System flow and request lifecycle' },
+  { icon: <Lightbulb size={16} />, label: 'Concept Explanations', desc: 'JWT, auth, caching, ORM simplified' },
+  { icon: <Shield size={16} />, label: 'Security Analysis', desc: 'Score on key security practices' },
+  { icon: <GraduationCap size={16} />, label: 'Interview Prep', desc: 'Questions with sample answers' },
+  { icon: <FileCode2 size={16} />, label: 'Code Preview', desc: 'Browse files with syntax highlight' },
 ];
 
 export default function Home() {
@@ -35,27 +35,34 @@ export default function Home() {
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <header style={{ padding: '16px 24px', borderBottom: '1px solid var(--border)' }}>
-        <div style={{ maxWidth: '1100px', margin: '0 auto', display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <Logo size="md" />
+      {/* Header */}
+      <header style={{ padding: '12px 16px', borderBottom: '1px solid var(--border)' }}>
+        <div style={{ maxWidth: '1100px', margin: '0 auto', display: 'flex', alignItems: 'center' }}>
+          <Logo size="sm" />
           <div style={{ flex: 1 }} />
           <ThemeToggle />
         </div>
       </header>
 
-      <main style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '64px 24px 48px' }}>
-        <div style={{ textAlign: 'center', maxWidth: '580px', marginBottom: '48px' }}>
-          <h1 style={{ fontSize: 'clamp(32px, 5vw, 52px)', fontWeight: 700, color: 'var(--text-primary)', lineHeight: '1.15', marginBottom: '16px', letterSpacing: '-0.02em' }}>
+      <main style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: 'clamp(32px, 6vw, 64px) 16px 48px' }}>
+        {/* Hero */}
+        <div style={{ textAlign: 'center', maxWidth: '580px', width: '100%', marginBottom: 'clamp(28px, 5vw, 48px)' }}>
+          <h1 style={{
+            fontSize: 'clamp(26px, 6vw, 52px)', fontWeight: 700,
+            color: 'var(--text-primary)', lineHeight: '1.15',
+            marginBottom: '12px', letterSpacing: '-0.02em',
+          }}>
             Understand any{' '}
-            <span style={{ color: 'var(--accent)' }}>codebase</span>
-            {' '}instantly
+            <span style={{ color: 'var(--accent)' }}>codebase</span>{' '}
+            instantly
           </h1>
-          <p style={{ fontSize: '16px', color: 'var(--text-secondary)', lineHeight: '1.7' }}>
+          <p style={{ fontSize: 'clamp(13px, 3vw, 16px)', color: 'var(--text-secondary)', lineHeight: '1.7' }}>
             Upload a ZIP, paste a GitHub URL, or drop in code.
-            Get architecture diagrams, tech stack analysis, security scores, and interview prep — all in seconds.
+            Get architecture diagrams, security scores, and interview prep — in seconds.
           </p>
         </div>
 
+        {/* Upload / Progress */}
         {!isAnalyzing ? (
           <UploadZone
             onAnalysisComplete={handleAnalysisComplete}
@@ -64,32 +71,40 @@ export default function Home() {
             setProgress={setProgress}
           />
         ) : (
-          <div style={{ width: '100%', maxWidth: '500px', textAlign: 'center' }}>
-            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '24px' }}>
-              <div className="analyzing" style={{ padding: '20px', borderRadius: '50%', background: 'var(--accent-dim)' }}>
-                <Loader2 size={32} style={{ color: 'var(--accent)', animation: 'spin 1s linear infinite' }} />
+          <div style={{ width: '100%', maxWidth: '460px', textAlign: 'center', padding: '0 8px' }}>
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '20px' }}>
+              <div className="analyzing" style={{ padding: '18px', borderRadius: '50%', background: 'var(--accent-dim)' }}>
+                <Loader2 size={28} style={{ color: 'var(--accent)', animation: 'spin 1s linear infinite' }} />
               </div>
             </div>
-            <div style={{ fontSize: '16px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '8px' }}>
+            <div style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '8px' }}>
               {progress?.step || 'Analyzing...'}
             </div>
-            <div className="progress-bar" style={{ marginBottom: '8px' }}>
+            <div className="progress-bar" style={{ marginBottom: '6px' }}>
               <div className="progress-fill" style={{ width: `${progress?.pct || 0}%` }} />
             </div>
             <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{progress?.pct || 0}% complete</div>
           </div>
         )}
 
+        {/* Feature grid */}
         {!isAnalyzing && (
-          <div style={{ marginTop: '64px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px', maxWidth: '960px', width: '100%' }}>
+          <div style={{
+            marginTop: 'clamp(36px, 6vw, 64px)',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
+            gap: '10px',
+            maxWidth: '960px',
+            width: '100%',
+          }}>
             {FEATURES.map(feat => (
-              <div key={feat.label} className="card-sm" style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-                <div style={{ padding: '8px', borderRadius: '8px', background: 'var(--accent-dim)', color: 'var(--accent)', flexShrink: 0 }}>
+              <div key={feat.label} className="card-sm" style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
+                <div style={{ padding: '7px', borderRadius: '8px', background: 'var(--accent-dim)', color: 'var(--accent)', flexShrink: 0 }}>
                   {feat.icon}
                 </div>
                 <div>
-                  <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '2px' }}>{feat.label}</div>
-                  <div style={{ fontSize: '12px', color: 'var(--text-secondary)', lineHeight: '1.4' }}>{feat.desc}</div>
+                  <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '2px' }}>{feat.label}</div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-secondary)', lineHeight: '1.4' }}>{feat.desc}</div>
                 </div>
               </div>
             ))}
@@ -97,13 +112,11 @@ export default function Home() {
         )}
       </main>
 
-      <footer style={{ padding: '20px 24px', borderTop: '1px solid var(--border)', textAlign: 'center' }}>
-        <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-          CodeIntel — Static analysis only. No code is stored. Everything runs client + serverless.
+      <footer style={{ padding: '16px', borderTop: '1px solid var(--border)', textAlign: 'center' }}>
+        <p style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+          CodeIntel — Static analysis only. No code is stored.
         </p>
       </footer>
-
-      <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
     </div>
   );
 }
